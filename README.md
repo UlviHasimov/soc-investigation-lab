@@ -1,0 +1,29 @@
+# SOC Investigation Lab: SSH Authentication Triage
+
+A defensive learning project that turns traditional Linux SSH authentication logs into a short analyst report. It counts failed and accepted logins, summarizes targeted accounts, and flags repeated failures from one IP within a configurable time window.
+
+**Scenario:** The included data is fictional. A test host records multiple failed SSH logins from `192.0.2.10`; the analyst distinguishes that pattern from isolated failures and a separate successful login. Addresses are reserved for documentation and do not identify real attackers.
+
+## Run
+
+Python 3 is the only requirement; no packages or network access are needed.
+
+```bash
+python3 analyze.py sample-auth.log --year 2026 --output sample-report.md
+```
+
+Optional `--threshold` and `--window-minutes` change the default rule of five failures in ten minutes. Traditional syslog entries omit the year, so `--year` is required. Run `python3 analyze.py --help` for options.
+
+## Investigation
+
+1. Review the report and find the source that crossed the threshold.
+2. Examine its accounts, original lines and any successful logins in the surrounding period.
+3. Compare with known administrative activity and follow the relevant incident response process.
+
+The report is a triage aid, not a verdict. Read [the example investigation](investigation.md) and [the generated sample report](sample-report.md). The parser currently supports a limited traditional SSH syslog format; see the report's limitations. Only analyze data you are authorized to access, and avoid publishing real logs or sensitive information.
+
+## Tests
+
+```bash
+python3 -m unittest -v
+```
