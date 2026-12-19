@@ -27,3 +27,11 @@ The report is a triage aid, not a verdict. Read [the example investigation](inve
 ```bash
 python3 -m unittest -v
 ```
+
+## Analyst playbook
+
+[Read the incident response playbook](incident-response-playbook.md) for a step-by-step triage, a fictional timeline, response considerations and an analyst handoff. The project uses fictional events and documentation IP addresses.
+
+## Automated checks
+
+Python tests run locally and through GitHub Actions on changes. For an interactive companion visualization, [open the security monitoring demo](https://ulvihasimov.github.io/cybersecurity-portfolio-labs/dashboard.html).
