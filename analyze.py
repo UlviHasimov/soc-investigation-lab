@@ -49,6 +49,12 @@ def report(result, source, year, threshold, window):
     for address, count in failures.most_common():
         accounts = ', '.join(f'{name} ({n})' for name, n in users[address].most_common())
         out.append(f'- **{address}**: {count} failed, {successes[address]} accepted; targeted accounts: {accounts}.')
+    out += ['', '## Successful sign-ins', '']
+    accepted = [(timestamp, user, address, number) for timestamp, number, outcome, user, address in events if outcome == 'Accepted']
+    if not accepted:
+        out.append('No matching successful SSH logins were found.')
+    for timestamp, user, address, number in accepted:
+        out.append(f'- {timestamp}: **{user}** from **{address}** (input line {number}). Verify whether this sign-in was expected.')
     out += ['', '## Alerts', '']
     if not alerts:
         out.append('No source reached the configured threshold.')

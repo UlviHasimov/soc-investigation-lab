@@ -1,6 +1,6 @@
 # SSH authentication triage report
 
-- Input: `auth.log`
+- Input: `sample-auth.log`
 - Assumed year: 2026
 - Detection rule: 5 failures from one IP within 10 minutes
 - Parsed SSH events: 7; unparsed/other lines: 1
@@ -9,6 +9,10 @@
 
 - **192.0.2.10**: 5 failed, 0 accepted; targeted accounts: root (3), admin (1), test (1).
 - **203.0.113.8**: 1 failed, 0 accepted; targeted accounts: alice (1).
+
+## Successful sign-ins
+
+- 2026-11-12 09:05:00: **alice** from **198.51.100.5** (input line 6). Verify whether this sign-in was expected.
 
 ## Alerts
 
