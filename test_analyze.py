@@ -1,4 +1,8 @@
 import unittest
+import json
+import subprocess
+import sys
+from pathlib import Path
 from analyze import analyze, report
 
 class AnalyzeTest(unittest.TestCase):
@@ -15,6 +19,15 @@ class AnalyzeTest(unittest.TestCase):
         self.assertIn('198.51.100.1', text)
         self.assertIn('alice', text)
         self.assertIn('No matching failed', text)
+
+    def test_json_cli_on_sample(self):
+        root = Path(__file__).parent
+        result = subprocess.run([sys.executable, str(root / 'analyze.py'), str(root / 'sample-auth.log'), '--year', '2026', '--format', 'json'], capture_output=True, text=True, check=True)
+        data = json.loads(result.stdout)
+        self.assertEqual(data['parsed_events'], 7)
+        self.assertEqual(data['alerts'][0]['source_ip'], '192.0.2.10')
+        self.assertTrue(any(item['source_ip'] == '198.51.100.5' and item['accepted'] == 1 for item in data['sources']))
+        self.assertEqual(data['timezone'], 'unspecified in source logs')
 
     def test_window_and_invalid_lines(self):
         lines = ['Nov 12 09:00:00 h sshd[1]: Failed password for root from 192.0.2.1 port 1 ssh2', 'Nov 12 09:11:00 h sshd[1]: Failed password for root from 192.0.2.1 port 1 ssh2', 'broken line']

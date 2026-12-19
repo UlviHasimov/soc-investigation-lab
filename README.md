@@ -12,6 +12,14 @@ Python 3 is the only requirement; no packages or network access are needed.
 python3 analyze.py sample-auth.log --year 2026 --output sample-report.md
 ```
 
+For structured output suitable for other tools, choose JSON:
+
+```bash
+python3 analyze.py sample-auth.log --year 2026 --format json --output sample-report.json
+```
+
+[View the sample JSON report](sample-report.json). Timestamps have no time zone because this log format does not include one. Keep real logs and generated reports private.
+
 Optional `--threshold` and `--window-minutes` change the default rule of five failures in ten minutes. Traditional syslog entries omit the year, so `--year` is required. Run `python3 analyze.py --help` for options.
 
 ## Investigation

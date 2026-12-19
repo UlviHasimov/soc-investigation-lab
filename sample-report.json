@@ -1,0 +1,98 @@
+{
+  "input": "sample-auth.log",
+  "assumed_year": 2026,
+  "timezone": "unspecified in source logs",
+  "rule": {
+    "failures": 5,
+    "window_minutes": 10
+  },
+  "parsed_events": 7,
+  "skipped_lines": 1,
+  "events": [
+    {
+      "timestamp": "2026-11-12T09:00:00",
+      "line": 1,
+      "outcome": "Failed",
+      "account": "admin",
+      "source_ip": "192.0.2.10"
+    },
+    {
+      "timestamp": "2026-11-12T09:01:00",
+      "line": 2,
+      "outcome": "Failed",
+      "account": "root",
+      "source_ip": "192.0.2.10"
+    },
+    {
+      "timestamp": "2026-11-12T09:02:00",
+      "line": 3,
+      "outcome": "Failed",
+      "account": "root",
+      "source_ip": "192.0.2.10"
+    },
+    {
+      "timestamp": "2026-11-12T09:03:00",
+      "line": 4,
+      "outcome": "Failed",
+      "account": "test",
+      "source_ip": "192.0.2.10"
+    },
+    {
+      "timestamp": "2026-11-12T09:04:00",
+      "line": 5,
+      "outcome": "Failed",
+      "account": "root",
+      "source_ip": "192.0.2.10"
+    },
+    {
+      "timestamp": "2026-11-12T09:05:00",
+      "line": 6,
+      "outcome": "Accepted",
+      "account": "alice",
+      "source_ip": "198.51.100.5"
+    },
+    {
+      "timestamp": "2026-11-12T09:15:00",
+      "line": 7,
+      "outcome": "Failed",
+      "account": "alice",
+      "source_ip": "203.0.113.8"
+    }
+  ],
+  "sources": [
+    {
+      "source_ip": "192.0.2.10",
+      "failed": 5,
+      "accepted": 0,
+      "failed_accounts": {
+        "admin": 1,
+        "root": 3,
+        "test": 1
+      }
+    },
+    {
+      "source_ip": "198.51.100.5",
+      "failed": 0,
+      "accepted": 1,
+      "failed_accounts": {}
+    },
+    {
+      "source_ip": "203.0.113.8",
+      "failed": 1,
+      "accepted": 0,
+      "failed_accounts": {
+        "alice": 1
+      }
+    }
+  ],
+  "alerts": [
+    {
+      "source_ip": "192.0.2.10",
+      "window_start": "2026-11-12T09:00:00",
+      "threshold_reached_at": "2026-11-12T09:04:00",
+      "failures": 5,
+      "input_line": 5
+    }
+  ],
+  "limitations": "Triage only. Traditional SSH syslog format; year and timezone are not present in the input."
+}

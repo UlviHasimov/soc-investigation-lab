@@ -2,6 +2,7 @@
 """Triage traditional Linux SSH authentication logs."""
 import argparse
 import ipaddress
+import json
 import re
 from collections import Counter, defaultdict, deque
 from datetime import datetime
@@ -63,6 +64,34 @@ def report(result, source, year, threshold, window):
     out += ['', '## Analyst next steps', '', '- Check original records and related login activity; an alert is a lead, not proof of an attack.', '- Confirm whether source addresses and accounts are expected. Investigate successful logins in context.', '- If suspicious, follow the incident response process and preserve relevant evidence.', '', '## Limitations', '', 'Supports traditional English syslog SSH login lines only. It does not parse journal JSON, compressed logs, time zones or year rollover. Logs may be incomplete or altered. Use only logs you are authorized to review.', '']
     return '\n'.join(out)
 
+def json_report(result, source, year, threshold, window):
+    events, skipped, failures, successes, users, alerts = result
+    return {
+        'input': Path(source).name,
+        'assumed_year': year,
+        'timezone': 'unspecified in source logs',
+        'rule': {'failures': threshold, 'window_minutes': window},
+        'parsed_events': len(events),
+        'skipped_lines': skipped,
+        'events': [
+            {'timestamp': timestamp.isoformat(), 'line': line, 'outcome': outcome,
+             'account': user, 'source_ip': address}
+            for timestamp, line, outcome, user, address in events
+        ],
+        'sources': [
+            {'source_ip': address, 'failed': failures[address],
+             'accepted': successes[address], 'failed_accounts': dict(users[address])}
+            for address in sorted(set(failures) | set(successes))
+        ],
+        'alerts': [
+            {'source_ip': address, 'window_start': start.isoformat(),
+             'threshold_reached_at': end.isoformat(), 'failures': count,
+             'input_line': line}
+            for address, (start, end, count, line) in sorted(alerts.items())
+        ],
+        'limitations': 'Triage only. Traditional SSH syslog format; year and timezone are not present in the input.',
+    }
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('log', type=Path)
@@ -70,13 +99,15 @@ def main():
     parser.add_argument('--threshold', type=int, default=5)
     parser.add_argument('--window-minutes', type=int, default=10)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--format', choices=('markdown', 'json'), default='markdown', help='Output format (default: markdown)')
     args = parser.parse_args()
     if args.threshold < 1 or args.window_minutes < 1 or not 1 <= args.year <= 9999:
         parser.error('year must be 1–9999 and threshold/window must be positive')
     try:
         with args.log.open(encoding='utf-8', errors='replace') as source:
             result = analyze(source, args.year, args.threshold, args.window_minutes)
-        output = report(result, args.log, args.year, args.threshold, args.window_minutes)
+        output = (json.dumps(json_report(result, args.log, args.year, args.threshold, args.window_minutes), indent=2) + '\n'
+                  if args.format == 'json' else report(result, args.log, args.year, args.threshold, args.window_minutes))
         if args.output:
             args.output.write_text(output, encoding='utf-8')
         else:
