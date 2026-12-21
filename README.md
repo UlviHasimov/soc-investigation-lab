@@ -43,3 +43,8 @@ python3 -m unittest -v
 ## Automated checks
 
 Python tests run locally and through GitHub Actions on changes. For an interactive companion visualization, [open the security monitoring demo](https://ulvihasimov.github.io/cybersecurity-portfolio-labs/dashboard.html).
+
+
+## Evidence and handoff exercise
+
+Use the [evidence and analyst handoff guide](EVIDENCE-HANDOFF.md) to practice documenting observations, uncertainty, evidence handling, and next steps for the fictional scenario.
